@@ -4,7 +4,7 @@
 
 import numpy as np
 import matplotlib.pyplot as plt
-from methods import cubic_spline, least_squares, weighted_least_squares, regularized_least_squares, mean_error
+from methods import cubic_spline, least_squares, weighted_least_squares, regularized_least_squares, max_error, mean_error
 
 np.random.seed(42)
 
@@ -17,10 +17,10 @@ x_nodes = np.linspace(-2, 2, 15)
 y_true = true_function(x_nodes)
 
 # Неравномерный шум (края хуже, центр лучше)
-sigma_values = np.ones(15) * 0.3
-sigma_values[0:5] = 0.5
-sigma_values[10:15] = 0.5
-sigma_values[5:10] = 0.15
+sigma_values = np.ones(15) * 0.5
+sigma_values[0:5] = 0.8      # края — хуже точность
+sigma_values[10:15] = 0.8
+sigma_values[5:10] = 0.2     # центр — лучше точность
 
 y_nodes = y_true + np.random.normal(0, 1, len(x_nodes)) * sigma_values
 
@@ -43,16 +43,16 @@ y_weighted = mnk_weighted(x_fine)
 mnk_reg = regularized_least_squares(x_nodes, y_nodes, degree=8, alpha=0.1)
 y_reg = mnk_reg(x_fine)
 
-# Вывод таблицы погрешностей
+# Вывод таблицы погрешностей (с максимальной и средней)
 print("Таблица 2.2 - Погрешности аппроксимации для эксперимента 2")
-print("-" * 70)
-print(f"{'Метод':<45} {'Средняя погрешность':<25}")
-print("-" * 70)
-print(f"{'Сплайн (интерполяция)':<45} {mean_error(y_exact, y_spline):<25.4f}")
-print(f"{'МНК классический (степень 2)':<45} {mean_error(y_exact, y_mnk):<25.4f}")
-print(f"{'МНК взвешенный (степень 2)':<45} {mean_error(y_exact, y_weighted):<25.4f}")
-print(f"{'МНК регуляризованный (степень 8)':<45} {mean_error(y_exact, y_reg):<25.4f}")
-print("-" * 70)
+print("-" * 80)
+print(f"{'Метод':<45} {'Макс. погрешность':<20} {'Средн. погрешность':<15}")
+print("-" * 80)
+print(f"{'Сплайн (интерполяция)':<45} {max_error(y_exact, y_spline):<20.4f} {mean_error(y_exact, y_spline):<15.4f}")
+print(f"{'МНК классический (степень 2)':<45} {max_error(y_exact, y_mnk):<20.4f} {mean_error(y_exact, y_mnk):<15.4f}")
+print(f"{'МНК взвешенный (степень 2)':<45} {max_error(y_exact, y_weighted):<20.4f} {mean_error(y_exact, y_weighted):<15.4f}")
+print(f"{'МНК регуляризованный (степень 8)':<45} {max_error(y_exact, y_reg):<20.4f} {mean_error(y_exact, y_reg):<15.4f}")
+print("-" * 80)
 
 # Построение графика
 plt.figure(figsize=(12, 7))
