@@ -1,28 +1,31 @@
-"""
-Эксперимент 1: Интерполяция гладкой функции
-"""
+# Эксперимент 1: Гладкие функции
 
 import numpy as np
 import matplotlib.pyplot as plt
-from methods import lagrange, newton, cubic_spline
+from methods import lagrange, newton, cubic_spline, max_error, mean_error
 
-# Тестовая функция
 def test_function(x):
     return np.sin(x) + 0.5 * np.cos(2 * x)
 
-# Параметры
 x_nodes = np.linspace(0, 2 * np.pi, 8)
 y_nodes = test_function(x_nodes)
 
 x_fine = np.linspace(0, 2 * np.pi, 200)
 y_exact = test_function(x_fine)
 
-# Применяем методы
 y_lagrange = lagrange(x_nodes, y_nodes, x_fine)
 y_newton = newton(x_nodes, y_nodes, x_fine)
 y_spline = cubic_spline(x_nodes, y_nodes, x_fine)
 
-# График
+print("Таблица 2.1 - Погрешности интерполяции для эксперимента 1")
+print("-" * 65)
+print(f"{'Метод':<25} {'Максимальная погрешность':<25} {'Средняя погрешность':<15}")
+print("-" * 65)
+print(f"{'Полином Лагранжа':<25} {max_error(y_exact, y_lagrange):<25.6f} {mean_error(y_exact, y_lagrange):<15.6f}")
+print(f"{'Полином Ньютона':<25} {max_error(y_exact, y_newton):<25.6f} {mean_error(y_exact, y_newton):<15.6f}")
+print(f"{'Кубический сплайн':<25} {max_error(y_exact, y_spline):<25.6f} {mean_error(y_exact, y_spline):<15.6f}")
+print("-" * 65)
+
 plt.figure(figsize=(12, 7))
 plt.plot(x_fine, y_exact, 'k-', label='Точная функция', linewidth=2.5)
 plt.plot(x_nodes, y_nodes, 'ro', label='Узлы интерполяции', markersize=8, zorder=5)
@@ -38,5 +41,5 @@ plt.grid(True, alpha=0.3, linestyle='--')
 plt.tight_layout()
 
 plt.savefig('experiment1.png', dpi=300, bbox_inches='tight')
-print("✅ График сохранён: experiment1.png")
+print("\nГрафик сохранен: experiment1.png\n")
 plt.close()
